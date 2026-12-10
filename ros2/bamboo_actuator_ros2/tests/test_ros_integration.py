@@ -85,6 +85,17 @@ class RosIntegrationTests(unittest.TestCase):
         self.node._poll_actuator()
         return self.node._actuator
 
+    def test_standard_control_without_unitree(self):
+        self.assertIn("/wirelesscontroller", self.node.subscriptions)
+        with patch.dict(sys.modules, {"unitree_go": None, "unitree_go.msg": None}):
+            self.module.__spec__.loader.exec_module(self.module)
+            self.node = self.module.BambooActuatorNode()
+            self.assertNotIn("/wirelesscontroller", self.node.subscriptions)
+            actuator = self.start_move()
+            self.assertTrue(actuator.moving)
+            self.node.subscriptions["/bamboo_actuator/stop"](Message(True))
+            self.assertEqual(actuator.ser.commands[-1], b"stop;")
+
     def test_end_to_end_negative_position_and_completion(self):
         ba = self.start_move()
         self.assertTrue(ba.moving)
