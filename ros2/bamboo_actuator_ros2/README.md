@@ -10,6 +10,8 @@
    `source install/setup.bash` で読み込みます。
 5. `ros2 run bamboo_actuator_ros2 bamboo_actuator_node` を実行します。
 
+Unitreeの無線操作を使う場合は、起動前に `unitree_go` をインストールし、そのワークスペースを読み込んでください。通常の伸縮・停止は `std_msgs` のトピックで操作できます。
+
 ## 受信トピック
 | 既定トピック | 型 | 内容 |
 | --- | --- | --- |

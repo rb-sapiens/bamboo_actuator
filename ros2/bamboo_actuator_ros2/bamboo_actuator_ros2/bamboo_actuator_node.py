@@ -5,7 +5,12 @@ import time
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Bool, Int16, Int32, String
-from unitree_go.msg import WirelessController
+try:
+    from unitree_go.msg import WirelessController
+except ModuleNotFoundError as exc:
+    if exc.name not in ("unitree_go", "unitree_go.msg"):
+        raise
+    WirelessController = None
 
 KEY_EXTEND = 0x1000
 KEY_RETRACT = 0x4000
@@ -45,8 +50,9 @@ class BambooActuatorNode(Node):
             String, self.get_parameter("status_topic").value, 10)
         self._error_pub = self.create_publisher(
             String, self.get_parameter("error_topic").value, 10)
-        self._wireless_sub = self.create_subscription(
-            WirelessController, "/wirelesscontroller", self._on_wireless, 10)
+        if WirelessController is not None:
+            self._wireless_sub = self.create_subscription(
+                WirelessController, "/wirelesscontroller", self._on_wireless, 10)
         set_length_topic = self.get_parameter("set_length_topic").value
         self._set_length_sub = self.create_subscription(
             Int16, set_length_topic, self._on_set_length, 10)
@@ -212,7 +218,7 @@ class BambooActuatorNode(Node):
         except Exception as exc:
             self._fail(f"Actuator communication failed: {exc}")
 
-    def _on_wireless(self, msg: WirelessController) -> None:
+    def _on_wireless(self, msg: "WirelessController") -> None:
         keys = int(msg.keys)
         if self.get_parameter("log_keys_on_change").value:
             if self._last_keys is None or keys != self._last_keys:
